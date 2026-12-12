@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "turitmo", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "/Users/jorman/Documents/Proyectos-Codigo/turitmo", "start"], "port": 3000 } ] }

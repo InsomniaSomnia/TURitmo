@@ -205,7 +205,7 @@ export function crearApp(almacen) {
     if (typeof req.body.clave !== 'string' || req.body.clave.length < 8 || Buffer.byteLength(req.body.clave) > 72) fallar(400, 'La contraseña debe tener entre 8 y 72 caracteres.', 'clave');
     if (req.body.consentimiento !== true) fallar(400, 'Acepta el tratamiento de datos para crear tu cuenta.', 'consentimiento');
     const hash_clave = await bcrypt.hash(req.body.clave, 10);
-    if (db.users.some((u) => u.email === email)) fallar(409, 'Ese correo ya tiene cuenta. Inicia sesión.', 'email');
+    if (db.users.some((u) => u.email === email)) fallar(409, 'Ese correo ya tiene cuenta. Inicia sesión.', 'correo');
     const u = { id: nuevoId('users'), rol: 'turista', nombre, email, celular: null, hash_clave, idioma: 'es', consentimiento: new Date().toISOString(), creado_en: new Date().toISOString() };
     db.users.push(u);
     iniciarSesion(res, u);
