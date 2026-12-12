@@ -47,7 +47,7 @@ export async function api(metodo, ruta, cuerpo, cabeceras = {}) {
       body: cuerpo ? (binario ? cuerpo : JSON.stringify(cuerpo)) : undefined });
   } catch { throw Object.assign(new Error(t('No hay conexión. Revisa tu internet e intenta otra vez.')), { sinRed: true }); }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(d.error || t('Algo falló. Intenta otra vez.')), { estado: r.status, campo: d.campo });
+  if (!r.ok) throw Object.assign(new Error(t(d.error || 'Algo falló. Intenta otra vez.')), { estado: r.status, campo: d.campo });
   return d;
 }
 export const GET = (r, c) => api('GET', r, undefined, c);

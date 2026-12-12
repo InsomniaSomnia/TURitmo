@@ -28,6 +28,7 @@ async function nuevoMapa(el, opciones) {
   const { m, estilo } = await maplibre();
   if (!el.isConnected) throw new Error('la pantalla ya cambió');
   const mapa = new m.Map({ container: el, style: structuredClone(estilo), locale: { 'CooperativeGesturesHandler.MobileHelpText': t('Usa dos dedos para mover el mapa'), 'CooperativeGesturesHandler.WindowsHelpText': t('Usa Ctrl y la rueda para acercar el mapa'), 'CooperativeGesturesHandler.MacHelpText': t('Usa ⌘ y la rueda para acercar el mapa') }, attributionControl: { compact: false }, maxPitch: 65, minZoom: 10, maxZoom: 19, maxBounds: [[-76.1, 9.9], [-75.2, 10.9]], ...opciones });
+  mapa.once('style.load', () => { mapa.estiloListo = true; }); // isStyleLoaded() vuelve a ser falso mientras bajan teselas
   return { m, mapa };
 }
 const limites = (m, linea) => linea.reduce((b, c) => b.extend(c), new m.LngLatBounds(linea[0], linea[0]));
@@ -46,7 +47,7 @@ function dibujarRuta(mapa, linea) {
     const paso = (a) => { const k = Math.min(1, (a - ini) / dur); if (!mapa._removed) mapa.getSource('ruta')?.setData(dato(Math.ceil(linea.length * k))); if (k < 1) requestAnimationFrame(paso); };
     requestAnimationFrame(paso);
   };
-  mapa.isStyleLoaded() || mapa.getSource('ruta') ? poner() : mapa.once('load', poner);
+  mapa.estiloListo ? poner() : mapa.once('style.load', poner);
 }
 export async function crearMapaRuta(el, linea, puntos) {
   const { m, mapa } = await nuevoMapa(el, { center: linea[0], zoom: 14, cooperativeGestures: true });
@@ -103,7 +104,7 @@ export async function mapa({ q }) {
       const n = d.items.find((x) => x.id === id); if (!n) return;
       const yo = coords(); const r = await POST('/como-llegar', { negocio_id: id, lat: yo.lat, lng: yo.lng });
       if (!vivo) return; elegir(n); abrir(false);
-      $('[data-asa]', el).textContent = t('{m} min a pie hasta {n}', { m: r.minutos, n: n.nombre }); if (!r.por_calles) toast(t('Mostramos la línea directa: el servicio de calles no respondió.'));
+      $('[data-asa]', el).textContent = t(r.por_calles ? '{m} min a pie hasta {n}' : 'Unos {m} min a pie hasta {n}, en línea directa', { m: r.minutos, n: n.nombre }); if (!r.por_calles) toast(t('No encontramos un camino a pie por calles. Mostramos la línea directa.'));
       if (mapa) { mapa.stop(); dibujarRuta(mapa, r.linea); mapa.fitBounds(limites(m, r.linea), { padding: { top: 170, bottom: 250, left: 60, right: 60 }, pitch: 45, duration: quieto() ? 0 : 900 }); }
     };
     const refrescar = () => { sel = null; pintarLista(); agrupar(); };
