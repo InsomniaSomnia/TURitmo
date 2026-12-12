@@ -1,90 +1,84 @@
-# TURitmo · Cartagena, directo al barrio
+<p align="center"><img src="client/img/mascota-medio.webp" alt="Mascota de TURitmo con sombrero vueltiao" width="150"></p>
 
-App web (PWA) que conecta a turistas con emprendedores locales de Cartagena. Reto 1 del hackathon: **«Turismo con sello local»**.
+# TURitmo: Cartagena, directo al barrio
 
-| Bienvenida | Para ti | Descubrir | Cómo llegar | Ruta a pie | Mi negocio | Formalidad |
-|---|---|---|---|---|---|---|
-| ![](docs/capturas/1-bienvenida.jpg) | ![](docs/capturas/2-para-ti.jpg) | ![](docs/capturas/2b-descubrir.jpg) | ![](docs/capturas/3-mapa.jpg) | ![](docs/capturas/4-ruta.jpg) | ![](docs/capturas/5-mi-negocio.jpg) | ![](docs/capturas/6-formalidad.jpg) |
+**TURitmo conecta al turista con quien cocina, guía, navega y crea en los barrios de Cartagena: cerca, con precio claro y con confianza.** Y acompaña a ese emprendedor, paso a paso, hasta que sea formal.
 
-**Demo en línea:** pendiente de publicar.
+*Reto 1 · Turismo con sello local · Secretaría de Turismo de Cartagena de Indias*
 
-## El problema y la respuesta
+| Elige dónde estás | Mira lo que hay cerca | Descubre deslizando | Llega caminando |
+|:-:|:-:|:-:|:-:|
+| ![Bienvenida](docs/capturas/1-bienvenida.jpg) | ![Para ti](docs/capturas/2-para-ti.jpg) | ![Descubrir](docs/capturas/2b-descubrir.jpg) | ![Cómo llegar](docs/capturas/3-mapa.jpg) |
 
-¿Cómo ayudar a prestadores turísticos, en su mayoría informales, a formalizarse, ganarse la confianza del turista y vender a precios justos?
+## El problema
 
-- **Visibilidad sin papeleo:** un vendedor publica su vitrina en 7 pasos. Si no usa apps, un misionero lo registra desde su celular, con su permiso.
-- **Confianza:** precio único publicado y comparado con la zona, reseñas solo con prueba de visita y calificación ciega en ambos sentidos.
-- **Formalización guiada y opcional:** pasos con documentos y lugar del trámite. No cambia la posición en la app.
-- **Trato justo para ambos:** el turista reporta cobros distintos; el negocio apela reseñas y reporta amenazas.
+El turismo llega a Cartagena, pero el gasto se queda en pocas zonas y en pocas manos.
 
-## Correrlo en local
+- **El emprendedor de barrio es invisible.** Trabaja sin registro, muchas veces sin manejar aplicaciones, y las plataformas no están hechas para él.
+- **El turista desconfía.** No sabe a quién comprarle ni cuánto es un precio justo.
+- **El barrio puede quedarse por fuera.** El Gran Malecón del Mar trae visitantes a La Boquilla, Crespo y Marbella, pero eso no garantiza que les compren a sus vecinos.
 
-Necesitas Node.js 20 o superior. No hay base de datos que instalar ni API keys que pedir.
+## Nuestra idea
 
-```bash
-npm install
-npm start
-# abre http://localhost:3000
-```
+**Primero vender, después formalizarse.** Hoy se le pide al vendedor que haga trámites antes de ver un beneficio. TURitmo lo invierte: primero le da clientes y reputación, y con eso la formalización empieza a tener sentido.
 
-Otros comandos: `npm test` (17 pruebas) y `npm run demo:reset` (con el servidor detenido, vuelve a los datos de ejemplo). Las variables opcionales están en `.env.example`.
+1. **Entra sin papeleo.** Publica su vitrina con fotos y precios en 7 pasos. Si no maneja apps, un **misionero** lo registra en persona, con su permiso.
+2. **El turista lo encuentra.** Ve los negocios del más cercano al más lejano, sin descargar nada ni crear cuenta.
+3. **Reserva y visita.** El negocio confirma y, al llegar el cliente, un código QR demuestra que la visita ocurrió.
+4. **Ambos se califican.** Solo opina quien fue, y ninguno ve la nota del otro antes de dar la suya.
+5. **Se formaliza a su ritmo.** Una ruta guiada le dice qué trámite sigue, qué documentos llevar y dónde hacerlo.
 
-## Cuentas de prueba
+## Qué gana cada uno
 
-En **Entrar → Probar la demostración** se entra con un toque como turista, emprendedora, lanchero, misionero o administración. Las claves están en [`data/cuentas-demo.json`](data/cuentas-demo.json). Son ficticias y **públicas, incluida la de administración**: con `DEMO=0` no se crean.
+| | Gana |
+|---|---|
+| **Emprendedor** | Clientes, una reputación que es suya y una guía clara para formalizarse. Sin pagar comisión |
+| **Turista** | Experiencias auténticas, precios a la vista y opiniones de visitas reales |
+| **Barrio** | Que el gasto del turista también se quede en La Boquilla, Crespo y Marbella |
+| **Ciudad** | Datos por barrio sobre oferta, precios y avance de la formalización |
 
-## Arquitectura
+## Ruta de formalización guiada
 
-```
-Navegador (PWA, JavaScript sin compilar)
-  ├─ client/js/paginas/*   una pantalla por función, se cargan al abrirlas
-  ├─ MapLibre ──────────── teselas 3D de OpenFreeMap (sin API key)
-  └─ /api (JSON)
-Express 5
-  ├─ server/app.js         rutas, permisos y validación
-  ├─ server/reglas.js      reglas de producto sin efectos (las cubren las pruebas)
-  ├─ server/store.js       guarda data/db.json de forma atómica
-  └─ server/rutas-a-pie.js caminos a pie con OSRM (FOSSGIS, sin API key)
-```
+| Su negocio en un vistazo | Su próximo paso, explicado |
+|:-:|:-:|
+| ![Mi negocio](docs/capturas/5-mi-negocio.jpg) | ![Formalización](docs/capturas/6-formalidad.jpg) |
 
-**Datos en JSON:** `data/*-demo.json` es la semilla y `data/db.json` guarda lo que pasa en la app. Cada escritura va a un archivo temporal que luego reemplaza al anterior, para que un corte no lo dañe. Sirve para **una sola instancia** del servidor; con más tráfico, solo hay que cambiar `store.js` por una base de datos.
+Formalizarse es opcional y no cambia el lugar del negocio en la app. La excepción es la seguridad: guías y agencias necesitan su Registro Nacional de Turismo (RNT), y las lanchas sus permisos de la DIMAR, para **recibir reservas**. Mientras los consiguen, tienen vitrina y consultas. Ese es el incentivo: cumplir abre la puerta a vender más.
 
-**Mapas:** OpenFreeMap para el mapa, OSRM de FOSSGIS para caminar. Ninguno exige clave. FOSSGIS pide un máximo de 1 consulta por segundo, así que el servidor las pone en cola; para producción conviene un servidor OSRM propio (`OSRM_URL`).
+## Cómo cuidamos los precios y la confianza
 
-## Reglas de producto
+- **Un solo precio para todos**, sea local o extranjero.
+- **Comparado con su zona.** La app indica si es justo o alto. Si se aleja demasiado, lo revisa una persona.
+- **Si cobran otro valor, se reporta** desde la ficha del negocio.
+- **También protege al vendedor.** Puede apelar una reseña injusta, calificar al cliente y reportar amenazas.
 
-1. Los negocios se ordenan **solo por distancia**. Nadie paga por aparecer primero.
-2. TURitmo no cobra comisión ni recibe pagos. El comprobante dice «Sin valor tributario».
-3. Un solo precio por producto. Se compara con la mediana de productos parecidos en la zona (mínimo 3): hasta 20 % por encima es justo, hasta 50 % es alto y más de 50 % lo revisa una persona.
-4. Solo califica quien visitó: reserva completada o QR del lugar, válido 24 horas.
-5. La calificación es ciega: se publica cuando ambos califican o a los 7 días, y después de moderarla.
-6. Una reseña apelada se oculta mientras se revisa.
-7. Guías y agencias necesitan RNT, y lanchas DIMAR, para recibir reservas. Sin ellos tienen vitrina y consultas.
-8. Nunca se muestra ubicación en vivo, solo puntos fijos.
-9. De la cédula solo se guarda un código cifrado (hash). La ubicación del turista no se guarda.
+## Por qué es diferente
 
-## Qué es real y qué es simulado
+- **Nadie paga por aparecer primero.** Los negocios se ordenan solo por cercanía, sean formales o no.
+- **No deja atrás a quien no usa tecnología.** El misionero acompaña en persona y la app lee los pasos en voz alta.
+- **Complementa lo que ya existe.** No compite con la app oficial Visit Cartagena: suma a los emprendedores de barrio que todavía no tienen presencia digital.
 
-**Real:** registro, vitrina, fotos, reservas con control de cupos, QR firmado, agenda, calificación ciega, comparación de precios, apelaciones, reportes, cola de administración, indicadores, mapa, rutas por calles, español e inglés.
+## Cómo se sostiene
 
-**Simulado o limitado:** negocios, precios, reseñas y eventos son ficticios; las fotos son ilustrativas; RNT, DIMAR y RUT solo se validan por formato. Detalle en [`docs/SIMULADO.md`](docs/SIMULADO.md).
+El emprendedor no paga y TURitmo no cobra comisión. Proponemos financiarlo con:
 
-## Seguridad
+- **Convenio con la Secretaría de Turismo**, a la que le aporta datos agregados del sector.
+- **Cofinanciación pública**, como FONTUR, iNNpulsa o MinTIC.
+- **Patrocinio** de bancos, la Cámara de Comercio y empresas, para los códigos QR y el trabajo de los misioneros.
+- **Suscripción de hoteles y agencias** a un catálogo verificado de experiencias locales.
 
-Contraseñas con bcrypt, sesión en cookie `httpOnly`, protección CSRF por cabecera, permisos por rol y por dueño en cada ruta, límites de intentos, política de contenido estricta (CSP), archivos subidos verificados por su contenido y registro de lo que hacen misioneros y administración.
+Son propuestas: todavía no hay convenios firmados.
 
-## Límites conocidos
+## Impacto que buscamos
 
-- Con `DEMO=0` no existe todavía una forma de crear la cuenta de administración: hay que agregarla antes de un uso real.
-- Sin recuperación de clave, pagos ni notificaciones con la app cerrada.
-- El inglés cubre las pantallas del turista; las del negocio están en español.
-- Si no hay camino a pie entre dos puntos en OpenStreetMap, se muestra la línea directa y se avisa.
-- Sin conexión se abre la interfaz, pero los datos necesitan internet.
-- Detrás de un proxy (Render, Railway) hay que poner `TRUST_PROXY=1` y `NODE_ENV=production`.
-- En un servicio con disco temporal (como el plan gratuito de Render), los datos vuelven a la semilla al reiniciar.
+TURitmo apunta a dos metas del Plan Regional de Competitividad 2025–2040: **formalizar el 70 % del tejido empresarial** y **reducir en 30 % las desigualdades territoriales**. Empezaríamos con un piloto en el corredor del Gran Malecón del Mar.
 
-## Créditos
+## Qué funciona hoy
 
-Fotos de Wikimedia Commons con licencias libres: autor, licencia y fuente en la app (**Configuración → Créditos de imágenes**) y en [`data/creditos.json`](data/creditos.json). Mapa © OpenMapTiles, datos © colaboradores de OpenStreetMap, servido por OpenFreeMap. Rutas por OSRM/FOSSGIS. Tipografías Bricolage Grotesque y Nunito Sans (OFL).
+El prototipo es funcional: registro, vitrina, mapa con rutas a pie, reservas, QR, calificaciones, reportes, ruta de formalización y panel para la administración. Está en español, y en inglés para el turista.
 
-**Equipo:** por completar.
+Los negocios, precios y reseñas que se ven son **ficticios, de demostración**, y las fotos son ilustrativas. Los números de RNT, DIMAR y RUT aún no se consultan con cada entidad. [Detalle de lo simulado](docs/SIMULADO.md).
+
+---
+
+<sub>Fotos de Wikimedia Commons con licencias libres ([autores y licencias](data/creditos.json)). Mapa © OpenMapTiles, datos © colaboradores de OpenStreetMap. · [Documentación técnica](docs/TECNICO.md)</sub>
