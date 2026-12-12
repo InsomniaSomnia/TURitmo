@@ -6,7 +6,11 @@
 
 *Reto 1 · Turismo con sello local · Secretaría de Turismo de Cartagena de Indias*
 
-## Míralo en 75 segundos
+## La idea, en minuto y medio
+
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/InsomniaSomnia/TURitmo@fd9e9e2/docs/video/turitmo-idea.mp4"><img src="docs/video/portada-idea.jpg" alt="Ver el video de la idea de TURitmo" width="640"></a><br><a href="https://cdn.jsdelivr.net/gh/InsomniaSomnia/TURitmo@fd9e9e2/docs/video/turitmo-idea.mp4"><b>▶ Ver el video de la idea</b></a></p>
+
+## La app, en 75 segundos
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/InsomniaSomnia/TURitmo@532e199/docs/video/turitmo-demo.mp4"><img src="docs/video/portada.jpg" alt="Ver el video de TURitmo en funcionamiento" width="270"></a><br><a href="https://cdn.jsdelivr.net/gh/InsomniaSomnia/TURitmo@532e199/docs/video/turitmo-demo.mp4"><b>▶ Ver el video de la app</b></a></p>
 
