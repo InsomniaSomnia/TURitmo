@@ -4,13 +4,14 @@ import { ic, foto, toast, vacio } from '../ui.js';
 import { feed, filaNegocio } from './explorar.js';
 
 let cargado;
+// Con límite de tiempo y un segundo intento: una petición colgada no puede dejar el mapa en blanco para siempre.
+const pedirEstilo = () => fetch('https://tiles.openfreemap.org/styles/liberty', { signal: AbortSignal.timeout(6000) }).then((r) => { if (!r.ok) throw new Error('estilo'); return r.json(); });
 function maplibre() {
   return (cargado ||= (async () => {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/maplibre/maplibre-gl.css'; document.head.append(css);
     const m = await import('/vendor/maplibre/maplibre-gl.mjs');
     m.setWorkerUrl('/vendor/maplibre/maplibre-gl-worker.mjs');
-    const r = await fetch('https://tiles.openfreemap.org/styles/liberty'); if (!r.ok) throw new Error('estilo');
-    return { m, estilo: pintarMarca(await r.json()) };
+    return { m, estilo: pintarMarca(await pedirEstilo().catch(pedirEstilo)) };
   })().catch((e) => { cargado = null; throw e; }));
 }
 function pintarMarca(s) {
@@ -24,11 +25,20 @@ function pintarMarca(s) {
   return s;
 }
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-async function nuevoMapa(el, opciones) {
+export const botonReintentar = () => html`<button class="btn" data-otra-vez>${t('Reintentar')}</button>`;
+// Vuelve a montar la pantalla actual.
+export const alReintentar = (el) => alTocar(el, '[data-otra-vez]', () => window.dispatchEvent(new HashChangeEvent('hashchange')));
+async function nuevoMapa(el, opciones, reintentar = true) {
+  const aviso = document.createElement('div'); aviso.className = 'mapa-aviso'; aviso.setAttribute('role', 'status'); aviso.textContent = t('Cargando el mapa…'); el.append(aviso);
+  if (reintentar) alReintentar(el);
   const { m, estilo } = await maplibre();
   if (!el.isConnected) throw new Error('la pantalla ya cambió');
   const mapa = new m.Map({ container: el, style: structuredClone(estilo), locale: { 'CooperativeGesturesHandler.MobileHelpText': t('Usa dos dedos para mover el mapa'), 'CooperativeGesturesHandler.WindowsHelpText': t('Usa Ctrl y la rueda para acercar el mapa'), 'CooperativeGesturesHandler.MacHelpText': t('Usa ⌘ y la rueda para acercar el mapa') }, attributionControl: { compact: false }, maxPitch: 65, minZoom: 10, maxZoom: 19, maxBounds: [[-76.1, 9.9], [-75.2, 10.9]], ...opciones });
   mapa.once('style.load', () => { mapa.estiloListo = true; }); // isStyleLoaded() vuelve a ser falso mientras bajan teselas
+  // El aviso se quita cuando llega el primer trozo real del mapa, no cuando arranca el motor.
+  const tarda = setTimeout(() => { aviso.innerHTML = html`<p>${t('El mapa está tardando. Revisa tu conexión.')}</p>${reintentar && botonReintentar()}`.s; }, 10000);
+  const llego = (e) => { if (e.sourceId !== 'openmaptiles' || e.tile?.state !== 'loaded') return; clearTimeout(tarda); aviso.remove(); mapa.off('sourcedata', llego); };
+  mapa.on('sourcedata', llego); mapa.on('remove', () => clearTimeout(tarda));
   return { m, mapa };
 }
 const limites = (m, linea) => linea.reduce((b, c) => b.extend(c), new m.LngLatBounds(linea[0], linea[0]));
@@ -59,7 +69,7 @@ export async function crearMapaRuta(el, linea, puntos) {
 
 // Selector de punto para el registro: el pin queda fijo en el centro y se mueve el mapa.
 export async function elegirPunto(el, centro, alMover) {
-  const { mapa } = await nuevoMapa(el, { center: [centro.lng, centro.lat], zoom: 15.5 });
+  const { mapa } = await nuevoMapa(el, { center: [centro.lng, centro.lat], zoom: 15.5 }, false);
   mapa.on('moveend', () => { const c = mapa.getCenter(); alMover({ lat: c.lat, lng: c.lng }); });
   return mapa;
 }
@@ -122,8 +132,9 @@ export async function mapa({ q }) {
       const p = document.createElement('div'); p.className = 'yo-pin'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', lugar()); new m.Marker({ element: p }).setLngLat([yo.lng, yo.lat]).addTo(mapa);
       mapa.on('moveend', agrupar); agrupar();
       if (destino) llegar(destino).catch((e) => toast(e.message, true));
-      else mapa.easeTo({ center: [yo.lng, yo.lat], zoom: 15.4, pitch: 55, bearing: -18, offset: [0, -60], duration: quieto() ? 0 : 2200 });
-    }).catch((e) => { if (!vivo) return; console.error(e); $('[data-mapa]', el).innerHTML = html`<div class="centro" style="padding-top:170px"><img src="/img/mascota-cabeza.webp" alt="" width="72"><p>${t('El mapa no cargó, pero la lista de lugares funciona.')}</p></div>`.s; abrir(true); });
+      // El acercamiento espera a que haya mapa que mostrar, y no interrumpe si ya tocaron un lugar.
+      else mapa.once('load', () => { if (!sel) mapa.easeTo({ center: [yo.lng, yo.lat], zoom: 15.4, pitch: 55, bearing: -18, offset: [0, -60], duration: quieto() ? 0 : 2200 }); });
+    }).catch((e) => { if (!vivo) return; console.error(e); $('[data-mapa]', el).innerHTML = html`<div class="centro" style="padding-top:170px"><img src="/img/mascota-cabeza.webp" alt="" width="72"><p>${t('El mapa no cargó, pero la lista de lugares funciona.')}</p>${botonReintentar()}</div>`.s; });
     return () => { vivo = false; mapa?.remove(); };
   } };
 }

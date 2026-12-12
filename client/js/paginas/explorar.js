@@ -1,6 +1,6 @@
 import { html, crudo, $, $$, t, GET, POST, estado, local, origen, lugar, cop, usd, hora, fecha, hoy, cuando, caminando, personas, misReservas, alTocar } from '../nucleo.js';
 import { ic, foto, cabecera, cabMarca, chipPrecio, chipReserva, tabs, usarTabs, tarjetaNegocio, vacio, aviso, dialogo, opciones, usarOpciones, elegidas, compartir, toast, logo } from '../ui.js';
-import { crearMapaRuta } from './mapa.js';
+import { crearMapaRuta, botonReintentar } from './mapa.js';
 
 export const feed = async (extra = {}) => { const d = await POST('/feed', { ...origen(), ...extra }); d.items.forEach((n) => { n.distancia = caminando(n.minutos, n.metros); }); return d; };
 export const esFavorito = (id) => local.leer('favoritos', []).includes(id);
@@ -140,7 +140,7 @@ export async function ruta({ params }) {
     <p>${r.descripcion}</p>${!r.por_calles && aviso(t('El mapa muestra una línea directa: el servicio de calles no respondió.'))}
     <ol class="pila" data-escalon>${r.paradas.map((p, i) => html`<li class="pila">${i > 0 && html`<span class="gris peq" style="padding-left:24px">↓ ${t('{n} min a pie', { n: p.tramo_min })}</span>`}<a class="tarj fila" href="#/negocio-ver/${p.id}"><span class="pin num" style="flex:none;width:40px;height:40px">${i + 1}</span><span class="crece"><b>${p.nombre}</b><br><span class="gris peq">${p.producto.nombre} · ${cop(p.producto.precio_cop)}</span></span>${ic('sigue')}</a></li>`)}</ol>
     ${aviso(t('Orden por recorrido a pie, nunca por calificación. Nadie paga por estar.'))}</div>`,
-  montar(el) { $('[data-comp]', el).onclick = () => compartir(r.nombre, location.href); let m; crearMapaRuta($('[data-mapa]', el), r.linea, r.paradas.map((p) => p.punto)).then((x) => { m = x; }).catch((e) => { console.error(e); $('[data-mapa]', el).innerHTML = html`<div class="centro">${t('El mapa no cargó. La lista de paradas sigue abajo.')}</div>`.s; }); return () => m?.remove(); } };
+  montar(el) { $('[data-comp]', el).onclick = () => compartir(r.nombre, location.href); let m; crearMapaRuta($('[data-mapa]', el), r.linea, r.paradas.map((p) => p.punto)).then((x) => { m = x; }).catch((e) => { console.error(e); $('[data-mapa]', el).innerHTML = html`<div class="centro"><p>${t('El mapa no cargó. La lista de paradas sigue abajo.')}</p>${botonReintentar()}</div>`.s; }); return () => m?.remove(); } };
 }
 
 // ---------- Eventos ----------
