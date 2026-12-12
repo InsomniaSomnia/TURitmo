@@ -4,6 +4,8 @@
 
 **TURitmo conecta al turista con quien cocina, guía, navega y crea en los barrios de Cartagena: cerca, con precio claro y con confianza.** Y acompaña a ese emprendedor, paso a paso, hasta que sea formal.
 
+https://canva.link/bqnetxwopy6oyl8
+
 *Reto 1 · Turismo con sello local · Secretaría de Turismo de Cartagena de Indias*
 
 ## La idea, en minuto y medio
