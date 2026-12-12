@@ -8,7 +8,7 @@
 
 ## Míralo en 75 segundos
 
-<p align="center"><a href="docs/video/turitmo-demo.mp4"><img src="docs/video/portada.jpg" alt="Ver el video de TURitmo en funcionamiento" width="270"></a><br><a href="docs/video/turitmo-demo.mp4"><b>▶ Ver el video de la app</b></a></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/InsomniaSomnia/TURitmo@532e199/docs/video/turitmo-demo.mp4"><img src="docs/video/portada.jpg" alt="Ver el video de TURitmo en funcionamiento" width="270"></a><br><a href="https://cdn.jsdelivr.net/gh/InsomniaSomnia/TURitmo@532e199/docs/video/turitmo-demo.mp4"><b>▶ Ver el video de la app</b></a></p>
 
 | Elige dónde estás | Mira lo que hay cerca | Descubre deslizando | Llega caminando |
 |:-:|:-:|:-:|:-:|
