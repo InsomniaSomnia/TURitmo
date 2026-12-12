@@ -75,14 +75,16 @@ Contraseñas con bcrypt, sesión en cookie `httpOnly`, protección CSRF por cabe
 
 ## Límites conocidos
 
+- Con `DEMO=0` no existe todavía una forma de crear la cuenta de administración: hay que agregarla antes de un uso real.
 - Sin recuperación de clave, pagos ni notificaciones con la app cerrada.
 - El inglés cubre las pantallas del turista; las del negocio están en español.
 - Si no hay camino a pie entre dos puntos en OpenStreetMap, se muestra la línea directa y se avisa.
 - Sin conexión se abre la interfaz, pero los datos necesitan internet.
+- Detrás de un proxy (Render, Railway) hay que poner `TRUST_PROXY=1` y `NODE_ENV=production`.
 - En un servicio con disco temporal (como el plan gratuito de Render), los datos vuelven a la semilla al reiniciar.
 
 ## Créditos
 
-Fotos de Wikimedia Commons con licencias libres: autor, licencia y fuente en la app (**Configuración → Créditos de imágenes**) y en [`data/creditos.json`](data/creditos.json). Mapa © OpenMapTiles, datos © colaboradores de OpenStreetMap, servido por OpenFreeMap. Rutas por OSRM/FOSSGIS. Tipografías Bricolage Grotesque y Nunito (OFL).
+Fotos de Wikimedia Commons con licencias libres: autor, licencia y fuente en la app (**Configuración → Créditos de imágenes**) y en [`data/creditos.json`](data/creditos.json). Mapa © OpenMapTiles, datos © colaboradores de OpenStreetMap, servido por OpenFreeMap. Rutas por OSRM/FOSSGIS. Tipografías Bricolage Grotesque y Nunito Sans (OFL).
 
 **Equipo:** por completar.

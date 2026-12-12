@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
@@ -13,9 +14,9 @@ import { SUBIDAS } from './store.js';
 import { rutaAPie } from './rutas-a-pie.js';
 
 const { fallar } = V;
-const CLIENTE = new URL('../client', import.meta.url).pathname;
-const MAPLIBRE = new URL('../node_modules/maplibre-gl/dist', import.meta.url).pathname;
-const creditos = JSON.parse(fs.readFileSync(path.join(new URL('../data', import.meta.url).pathname, 'creditos.json')));
+const CLIENTE = fileURLToPath(new URL('../client', import.meta.url));
+const MAPLIBRE = fileURLToPath(new URL('../node_modules/maplibre-gl/dist', import.meta.url));
+const creditos = JSON.parse(fs.readFileSync(path.join(fileURLToPath(new URL('../data', import.meta.url)), 'creditos.json')));
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const aleatorio = (n = 24) => crypto.randomBytes(n).toString('base64url');
 const HASH_FALSO = bcrypt.hashSync('nadie', 10);
@@ -65,8 +66,9 @@ export function crearApp(almacen) {
     ...(keyGenerator && { keyGenerator }), message: { error: 'Hiciste muchos intentos seguidos. Espera unos minutos y vuelve a probar.' },
   });
   const porCuenta = limite(8, 15, (req) => `c:${String(req.body?.usuario ?? '').toLowerCase().slice(0, 120) || ipKeyGenerator(req.ip)}`);
-  const porIP = limite(120, 15);
-  const crearLento = limite(40, 60);
+  // Por IP van holgados: en una playa o un evento, muchas personas comparten la misma red.
+  const porIP = limite(400, 15);
+  const crearLento = limite(200, 60);
 
   // ---------- Sesión ----------
   api.use((req, res, next) => {
@@ -657,7 +659,7 @@ export function crearApp(almacen) {
     auditar(req, `apelar_resena:${r.id}`, b);
     res.status(201).json({ id: a.id });
   });
-  api.post('/reportes', limite(12, 60), (req, res) => {
+  api.post('/reportes', limite(60, 60), (req, res) => {
     const c = req.body || {};
     const tipo = V.uno(c.tipo, 'tipo', ['cobro', 'amenaza']);
     const base = { id: 0, tipo, estado: 'en_revision', resolucion: '', resuelto_por: null, texto: V.opcional(c.texto, 'comentario', 500), creado_en: new Date().toISOString() };
@@ -786,7 +788,7 @@ export function crearApp(almacen) {
     res.json(vistaRuta(r));
   });
   // «Cómo llegar»: la posición no se guarda; se redondea y solo se usa para pedir esta ruta.
-  api.post('/como-llegar', limite(60, 10), async (req, res) => {
+  api.post('/como-llegar', limite(200, 10), async (req, res) => {
     const b = negocioPublico(String(req.body?.negocio_id));
     const lat = Number(req.body.lat), lng = Number(req.body.lng);
     if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) fallar(400, 'No tenemos tu ubicación de partida.');
