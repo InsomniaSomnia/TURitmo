@@ -2,9 +2,9 @@
 
 App web (PWA) que conecta a turistas con emprendedores locales de Cartagena. Reto 1 del hackathon: **«Turismo con sello local»**.
 
-| Bienvenida | Para ti | Cómo llegar | Ruta a pie | Mi negocio | Formalidad |
-|---|---|---|---|---|---|
-| ![](docs/capturas/1-bienvenida.jpg) | ![](docs/capturas/2-para-ti.jpg) | ![](docs/capturas/3-mapa.jpg) | ![](docs/capturas/4-ruta.jpg) | ![](docs/capturas/5-mi-negocio.jpg) | ![](docs/capturas/6-formalidad.jpg) |
+| Bienvenida | Para ti | Descubrir | Cómo llegar | Ruta a pie | Mi negocio | Formalidad |
+|---|---|---|---|---|---|---|
+| ![](docs/capturas/1-bienvenida.jpg) | ![](docs/capturas/2-para-ti.jpg) | ![](docs/capturas/2b-descubrir.jpg) | ![](docs/capturas/3-mapa.jpg) | ![](docs/capturas/4-ruta.jpg) | ![](docs/capturas/5-mi-negocio.jpg) | ![](docs/capturas/6-formalidad.jpg) |
 
 **Demo en línea:** pendiente de publicar.
 

@@ -10,7 +10,8 @@ Decisiones tomadas durante la construcción. Si el equipo opina distinto, aquí 
 | Recuperar clave | No existe | Requiere enviar SMS o correo |
 | Cupos | Una reserva por hora y negocio | Evita sobreventa sin preguntar capacidad. La lancha además limita personas |
 | Comparar precios | Por tipo de producto (plato, bebida, paseo…) y zona, no por categoría completa | Comparar una limonada con una cazuela daría resultados falsos |
-| Sección «Populares» | Se llama «Con buenas historias cerca» y se ordena por distancia | La regla es ordenar solo por distancia |
+| Pestañas de Explorar | «Para ti» abre primero, con buscador, categorías y recomendaciones; «Descubrir» es el feed vertical a pantalla completa | Decisión del equipo |
+| Recomendaciones | Negocios con 2 o más reseñas de visitas reales, ordenados por distancia | La regla es ordenar solo por distancia |
 | «Formal» | Es lo que declara el negocio; solo validamos el formato | No hay consulta pública automática a los registros |
 | QR del lugar | Vale 24 horas | Evita que una foto del QR sirva para siempre |
 | Fotos | Se reducen en el navegador; el servidor verifica el tipo real | Evita instalar un procesador de imágenes |

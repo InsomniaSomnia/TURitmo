@@ -12,7 +12,7 @@ const enlaceNegocio = (id) => `${location.origin}/#/negocio-ver/${id}`;
 
 const CONSEJOS = [['Cada negocio publica un solo precio.', 'Si te cobran otro, repórtalo desde la ficha. Te tomará un minuto.'], ['Aquí nadie paga por aparecer primero.', 'El orden depende solo de qué tan cerca estás.'], ['Tu calificación es ciega.', 'Se publica cuando ambos califican o pasan 7 días.']];
 const consejo = (i) => html`<article class="pt consejo"><img src="/img/mascota-medio.webp" alt="" width="200" height="207" loading="lazy"><span class="fuerte verde peq">${t('Consejo')}</span><h2>${t(CONSEJOS[i % 3][0])}</h2><p class="gris">${t(CONSEJOS[i % 3][1])}</p><span class="gris peq">${t('Desliza para seguir')}</span></article>`;
-const tarjetaPT = (n, ya) => html`<article class="pt" data-pt="${n.id}"><div class="media">${n.video ? html`<video class="foto" src="/${n.video}" muted loop playsinline preload="none"></video>` : foto(n.foto, n.categoria, { ya, ancho: '(max-width:560px) 92vw, 528px' })}</div>
+const tarjetaPT = (n, ya) => html`<article class="pt" data-pt="${n.id}"><div class="media">${n.video ? html`<video class="foto" src="/${n.video}" muted loop playsinline preload="none"></video>` : foto(n.foto, n.categoria, { ya, ancho: '(max-width:560px) 100vw, 560px' })}</div>
   <a class="abre" href="#/negocio-ver/${n.id}" aria-label="${t('Ver {n}', { n: n.nombre })}"></a>
   <div class="arriba"><span class="sello">${n.es_demo ? t('Foto ilustrativa') : n.barrio}</span>${n.video && html`<span class="sello">${t('Sin sonido')}</span>`}</div>
   <div class="info"><span class="osc">${ic('pin', 'p')}${n.distancia}</span>${chipPrecio(n.producto.precio, n.resenas.pago_justo)}<h2>${n.nombre}</h2><span>${n.subtitulo} · ${n.barrio}</span>
@@ -21,41 +21,55 @@ const tarjetaPT = (n, ya) => html`<article class="pt" data-pt="${n.id}"><div cla
     <span class="fila envuelve" style="gap:4px 10px"><span class="precio">${cop(n.producto.precio_cop)}</span><span>${n.producto.nombre}</span></span></div>
   <div class="lado"><button data-fav="${n.id}" data-rebote aria-pressed="${String(esFavorito(n.id))}"><i>${ic('corazon')}</i>${t('Guardar')}</button><button data-comp="${n.id}" data-nombre="${n.nombre}"><i>${ic('compartir')}</i>${t('Compartir')}</button></div></article>`;
 
+// Al volver de una ficha, el feed sigue en la tarjeta donde iba (si no cambió el punto de partida).
+const visto = { i: 0, de: '' };
+const cargar = (v) => {
+  if (v !== 'descubrir') return Promise.all([GET('/rutas'), GET('/eventos')]);
+  const de = JSON.stringify(origen()); if (visto.de !== de) Object.assign(visto, { i: 0, de });
+  return feed({ limite: Math.min(60, visto.i + 8) });
+};
 export async function explorar({ q }) {
   const cual = q.get('v') === 'descubrir' ? 'descubrir' : 'parati';
-  const primera = cual === 'parati' ? await feed({ limite: 8 }) : null;
-  return { titulo: t('Explorar'), html: html`${cabMarca()}<div style="padding:12px 16px 14px">${tabs([['parati', t('Para ti')], ['descubrir', t('Descubrir')]], cual, t('Explorar'))}</div><div data-cont></div>`,
+  const primera = await cargar(cual);
+  return { titulo: t('Explorar'), html: html`<div data-ex>${cabMarca()}<div class="ex-tabs">${tabs([['parati', t('Para ti')], ['descubrir', t('Descubrir')]], cual, t('Explorar'))}</div><div data-cont></div></div>`,
     montar(el) {
-      const cont = $('[data-cont]', el); let obs = null;
+      const cont = $('[data-cont]', el); let obs = null, turno = 0;
       const poner = async (v, datos) => {
-        obs?.disconnect(); history.replaceState(null, '', v === 'descubrir' ? '#/explorar?v=descubrir' : '#/explorar');
-        try { obs = v === 'descubrir' ? await descubrir(cont) : await paraTi(cont, datos); } catch (e) { cont.innerHTML = html`<div class="pag">${vacio(t('No pudimos cargar'), e.message)}</div>`.s; }
+        const mio = ++turno; obs?.disconnect(); obs = null; history.replaceState(null, '', v === 'descubrir' ? '#/explorar?v=descubrir' : '#/explorar');
+        try {
+          datos ||= await cargar(v); if (mio !== turno) return;
+          $('[data-ex]', el).classList.toggle('inmersivo', v === 'descubrir'); window.scrollTo(0, 0);
+          if (v === 'descubrir') obs = descubrir(cont, datos); else await paraTi(cont, datos);
+        } catch (e) { if (mio === turno) cont.innerHTML = html`<div class="pag">${vacio(t('No pudimos cargar'), e.message)}</div>`.s; }
       };
       usarTabs(el, (v) => poner(v)); poner(cual, primera);
       return () => obs?.disconnect();
     } };
 }
 
-async function paraTi(cont, datos) {
-  datos ||= await feed({ limite: 8 });
+// Pestaña «Descubrir»: feed vertical, un negocio por pantalla.
+function descubrir(cont, datos) {
   let puestas = 0, cursor = datos.cursor, cargando = false;
   const armar = (items) => items.map((n) => { puestas++; return html`${tarjetaPT(n, puestas < 2)}${puestas % 8 === 4 && consejo(Math.floor(puestas / 8))}`; });
-  cont.innerHTML = html`<div class="parati" data-feed tabindex="0" aria-label="${t('Negocios cerca, del más cercano al más lejano')}">${armar(datos.items)}<div data-fin class="centro" style="min-height:40px"></div></div>`.s;
+  cont.innerHTML = html`<div class="feed" data-feed tabindex="0" aria-label="${t('Negocios cerca, del más cercano al más lejano')}">${armar(datos.items)}<div data-fin class="centro"></div></div>`.s;
   const lista = $('[data-feed]', cont), fin = $('[data-fin]', cont);
   const obs = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.target === fin) { if (e.isIntersecting) mas(); return; }
     e.target.classList.toggle('vista', e.isIntersecting);
     const v = $('video', e.target); if (v) e.isIntersecting ? v.play().catch(() => {}) : v.pause();
   }), { root: lista, threshold: 0.2 });
   const mirar = () => $$('[data-pt]:not([data-ok])', lista).forEach((x) => { x.dataset.ok = 1; obs.observe(x); });
+  // Pide más cuando faltan dos tarjetas, para que deslizar no se detenga.
   async function mas() {
-    if (cargando) return;
-    if (cursor == null) { fin.innerHTML = html`<p class="gris">${t('Viste todo lo que hay cerca.')}</p><a class="enlace" href="#/mapa">${t('Ver en el mapa')}</a>`.s; return; }
+    if (cargando || visto.i < lista.childElementCount - 4) return;
     cargando = true;
+    if (cursor == null) { fin.innerHTML = html`<p>${t('Viste todo lo que hay cerca.')}</p><a class="enlace" href="#/mapa">${t('Ver en el mapa')}</a>`.s; return; }
     try { const d = await feed({ limite: 8, cursor }); cursor = d.cursor; fin.insertAdjacentHTML('beforebegin', armar(d.items).map(String).join('')); mirar(); } catch (e) { toast(e.message, true); }
-    cargando = false; obs.unobserve(fin); obs.observe(fin);
+    cargando = false;
   }
-  mirar(); obs.observe(fin);
+  mirar();
+  lista.scrollTop = visto.i * lista.clientHeight;
+  lista.onscroll = () => { if (lista.clientHeight) { visto.i = Math.round(lista.scrollTop / lista.clientHeight); mas(); } };
+  mas();
   alTocar(lista, '[data-fav]', (b) => alternarFavorito(Number(b.dataset.fav), b));
   alTocar(lista, '[data-comp]', (b) => compartir(b.dataset.nombre, enlaceNegocio(b.dataset.comp)));
   return obs;
@@ -66,8 +80,8 @@ const PRECIOS = { a: [0, 20000], b: [20000, 50000], c: [50000, 0] };
 const contarFiltros = () => ['max_min', 'precio', 'abierto', 'reservas', 'formal'].filter((k) => filtros[k]).length;
 const paraApi = (f) => ({ categoria: f.categoria, q: f.q, max_min: Number(f.max_min) || 0, precio_min: PRECIOS[f.precio]?.[0], precio_max: PRECIOS[f.precio]?.[1], abierto: f.abierto, reservas: f.reservas, formal: f.formal });
 
-async function descubrir(cont) {
-  const [rs, es] = await Promise.all([GET('/rutas'), GET('/eventos')]);
+// Pestaña «Para ti»: buscador, categorías y recomendaciones.
+async function paraTi(cont, [rs, es]) {
   const cats = [['', t('Todo'), 'todo'], ...Object.entries(estado.catalogo.categorias).map(([k, v]) => [k, t(v), k])];
   cont.innerHTML = html`<div class="pag" style="padding-top:0"><div class="buscador">${ic('buscar')}<label class="sr" for="q">${t('Buscar')}</label><input id="q" type="search" enterkeyhint="search" placeholder="${t('Buscar cerca de {l}', { l: lugar() })}" value="${filtros.q || ''}"><button class="filtro" data-filtros aria-label="${t('Filtros')}"></button></div>
     <div class="carril cats">${cats.map(([k, v, i]) => html`<button data-cat="${k}" aria-pressed="${String((filtros.categoria || '') === k)}"><i>${ic(i)}</i>${v}</button>`)}</div>
@@ -82,7 +96,7 @@ async function descubrir(cont) {
     if (activo) { res.innerHTML = html`<p class="gris" role="status">${t('{n} lugares, del más cercano al más lejano', { n: d.total })}</p><div class="rejilla" data-escalon>${d.items.map(tarjetaNegocio)}</div>`.s; return; }
     const queridos = d.items.filter((x) => x.resenas.total >= 2).slice(0, 8); // orden: distancia
     const de = (cat, titulo) => { const xs = d.items.filter((x) => x.categoria === cat); return xs.length > 0 && html`<section class="pila m"><div class="fila entre"><h2>${titulo}</h2><button class="enlace" data-ir-cat="${cat}">${t('Ver los {n}', { n: xs.length })}</button></div><div class="rejilla">${xs.slice(0, 2).map(tarjetaNegocio)}</div></section>`; };
-    res.innerHTML = html`<section class="pila m"><h2>${t('Con buenas historias cerca')}</h2><div class="carril" data-escalon>${queridos.map((x) => html`<a class="pop" href="#/negocio-ver/${x.id}"><div class="media">${foto(x.foto, x.categoria, { ancho: '156px' })}</div><span class="blanco nota">★ ${x.resenas.promedio.toLocaleString('es-CO')}</span><span class="tx"><b>${x.nombre}</b><span class="peq">${x.distancia} · ${t(x.resenas.total === 1 ? '1 reseña' : '{n} reseñas', { n: x.resenas.total })}</span></span></a>`)}</div></section>
+    res.innerHTML = html`<section class="pila m"><div><h2>${t('Recomendados cerca de ti')}</h2><p class="gris peq">${t('Con visitas verificadas, por cercanía')}</p></div><div class="carril" data-escalon>${queridos.map((x) => html`<a class="pop" href="#/negocio-ver/${x.id}"><div class="media">${foto(x.foto, x.categoria, { ancho: '156px' })}</div><span class="blanco nota">★ ${x.resenas.promedio.toLocaleString('es-CO')}</span><span class="tx"><b>${x.nombre}</b><span class="peq">${x.distancia} · ${t(x.resenas.total === 1 ? '1 reseña' : '{n} reseñas', { n: x.resenas.total })}</span></span></a>`)}</div></section>
       <section class="pila m"><div class="fila entre"><h2>${t('Rutas a pie')}</h2><a class="enlace" href="#/rutas">${t('Ver todas')}</a></div><div class="carril">${rs.map((r) => tarjetaRuta(r))}</div></section>
       ${de('comida', t('Comida cerca'))}${de('guias', t('Guías cerca'))}
       <section class="pila m"><div class="fila entre"><h2>${t('Eventos cerca')}</h2><a class="enlace" href="#/eventos">${t('Ver todos')}</a></div>${es.slice(0, 1).map(tarjetaEvento)}</section>
@@ -97,7 +111,6 @@ async function descubrir(cont) {
   alTocar(cont, '[data-filtros]', () => abrirFiltros(seguro));
   usarAvisame(cont);
   await pintar();
-  return null;
 }
 
 function abrirFiltros(listo) {

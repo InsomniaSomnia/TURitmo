@@ -4,8 +4,8 @@
 
 | Tiempo | Dispositivo | Qué hacer | Qué decir |
 |---|---|---|---|
-| 0:00 | A | Abrir → **Explorar sin cuenta** → barrio **Playa Azul** | «Sin registro. Lo primero que ves es lo que tienes más cerca: nadie paga por salir de primero.» |
-| 0:20 | A | Deslizar el feed y tocar **Mapa**. Elegir **Ceviches de Rafa** → **Cómo llegar a pie** | «Mapa 3D con el camino a pie por calles reales.» |
+| 0:00 | A | Abrir → **Explorar sin cuenta** → barrio **Playa Azul** | «Sin registro. “Para ti” recomienda lo que tienes más cerca: nadie paga por salir de primero.» |
+| 0:20 | A | Tocar **Descubrir**, deslizar dos negocios y tocar **Mapa**. Elegir **Ceviches de Rafa** → **Cómo llegar a pie** | «Mapa 3D con el camino a pie por calles reales.» |
 | 0:45 | A | Abrir **Cocina de Doña Eneida** (precio justo) → **Reservar** → día, hora, nombre y celular | «Un solo precio, comparado con la zona. Se paga allá, sin comisión.» |
 | 1:10 | B | **Entrar → Probar la demostración → Eneida**. Reservas → **Confirmar** | «A Eneida le llega y confirma con un toque.» La pantalla de A cambia sola en unos segundos |
 | 1:25 | B | Escanear con la cámara el QR de A → **Sí, completar visita** → calificar | «El código prueba que la visita ocurrió.» |
