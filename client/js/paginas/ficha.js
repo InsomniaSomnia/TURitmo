@@ -1,6 +1,7 @@
 import { html, $, t, GET, POST, estado, local, cop, usd, hora, fecha, hoy, cuando, caminando, wa, coords } from '../nucleo.js';
 import { ic, foto, cabecera, chipPrecio, chipFormal, estrellas, tabs, usarTabs, aviso, vacio, barra, campo, enviar, usarPrecio, precioEscrito, compartir } from '../ui.js';
 import { esFavorito, alternarFavorito } from './explorar.js';
+import { crearMapaLugar, botonReintentar } from './mapa.js';
 
 const R = Math.PI / 180;
 const metros = (a, b) => 2 * 6371000 * Math.asin(Math.sqrt(Math.sin(((b.lat - a.lat) * R) / 2) ** 2 + Math.cos(a.lat * R) * Math.cos(b.lat * R) * Math.sin(((b.lng - a.lng) * R) / 2) ** 2));
@@ -19,7 +20,7 @@ export async function ficha({ params }) {
   const red = (k, url) => n.redes[k] && html`<a class="btn claro chico" href="${url}${n.redes[k]}" target="_blank" rel="noopener noreferrer">${ic('fuera', 'p')}${k === 'instagram' ? 'Instagram' : 'TikTok'} @${n.redes[k]}</a>`;
   const dia = new Date(`${hoy()}T12:00:00Z`).getUTCDay();
   const VISTAS = {
-    info: () => html`<div class="pila g" data-paso><p>${n.descripcion}</p><section class="pila"><h2>${t('Dónde atiende')}</h2>${puntos.map((p, i) => html`<div class="tarj fila" ${i === 0 && html`style="border:2px solid var(--sl-marca-oscuro)"`}><span class="crece"><b>${p.nombre}</b><br><span class="gris peq">${t(TIPO_PUNTO[p.tipo])}${i === 0 && n.puntos.length > 1 ? ` · ${t('el más cercano')}` : ''}</span></span><b>${p.texto}</b></div>`)}<a class="btn sec" href="#/mapa?ir=${n.id}">${ic('ir')}${t('Cómo llegar')}</a><p class="gris peq">${t('Puntos fijos. Nunca mostramos ubicación en vivo.')}</p></section>
+    info: () => html`<div class="pila g" data-paso><p>${n.descripcion}</p><section class="pila"><h2>${t('Dónde atiende')}</h2><div class="mapa-ruta" data-mapa role="img" aria-label="${t('Ubicación de {n} en el mapa', { n: n.nombre })}"></div>${puntos.map((p, i) => html`<div class="tarj fila" ${i === 0 && html`style="border:2px solid var(--sl-marca-oscuro)"`}><span class="crece"><b>${p.nombre}</b><br><span class="gris peq">${t(TIPO_PUNTO[p.tipo])}${i === 0 && n.puntos.length > 1 ? ` · ${t('el más cercano')}` : ''}</span></span><b>${p.texto}</b></div>`)}<a class="btn sec" href="#/mapa?ir=${n.id}">${ic('ir')}${t('Cómo llegar')}</a><p class="gris peq">${t('Puntos fijos. Nunca mostramos ubicación en vivo.')}</p></section>
       ${(n.videos.length > 0 || Object.keys(n.redes).length > 0) && html`<section class="pila m"><h2>${t('En sus redes')}</h2>${n.videos.length > 0 && html`<div class="carril">${n.videos.map((v) => html`<video src="/${v.archivo}" controls muted playsinline preload="none" style="height:240px;width:160px;object-fit:cover;border-radius:24px;background:var(--sl-carbon)" aria-label="${v.titulo}"></video>`)}</div>`}<div class="fila envuelve">${red('instagram', 'https://instagram.com/')}${red('tiktok', 'https://tiktok.com/@')}</div></section>`}
       <section class="pila"><h2>${t('Horario')}</h2>${[1, 2, 3, 4, 5, 6, 0].map((d) => html`<div class="fila entre ${d === dia ? 'fuerte' : ''}"><span>${d === dia ? `${t('Hoy')}, ` : ''}${t(DIAS[d])}</span><span>${n.horario.cerrado.includes(d) ? t('Cerrado') : `${hora(n.horario.abre)} – ${hora(n.horario.cierra)}`}</span></div>`)}</section>
       <section class="pila"><h2>${t('Formalización')}</h2>${barra(n.formalizacion.porcentaje)}<p>${t('{h} de {n} pasos, según lo que declara el negocio.', { h: n.formalizacion.hechos, n: n.formalizacion.total })}</p>${aviso(t('Es informativo: no cambia su lugar en la app.'))}</section></div>`,
@@ -36,10 +37,22 @@ export async function ficha({ params }) {
     ${tabs([['info', t('Info')], ['servicios', t('Servicios')], ['resenas', t('Reseñas')]], 'info', n.nombre)}<div data-vista></div>
     ${top && html`<a class="btn rep-sec" href="#/reportar/${n.id}">${ic('alto')}${t('¿Te cobraron otro precio? Repórtalo')}</a>`}${n.es_demo && html`<p class="gris peq centro" style="padding:0">${t('Negocio ficticio de demostración.')}</p>`}</div>`,
   montar(el) {
-    const v = $('[data-vista]', el); const poner = (k) => { v.innerHTML = VISTAS[k]().s; };
+    const v = $('[data-vista]', el); let mapa, ojo;
+    const quitar = () => { ojo?.disconnect(); mapa?.remove(); mapa = null; };
+    const poner = (k) => {
+      quitar(); v.innerHTML = VISTAS[k]().s;
+      const caja = $('[data-mapa]', v); if (!caja) return;
+      // El mapa se descarga solo si la persona llega hasta él: cuida los datos del celular.
+      ojo = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return; ojo.disconnect();
+        crearMapaLugar(caja, puntos, foto(n.foto || top?.foto, n.categoria, { ancho: '50px' })).then((x) => { if (caja.isConnected) mapa = x; else x.remove(); })
+          .catch((e) => { if (!caja.isConnected) return; console.error(e); caja.innerHTML = html`<div class="centro"><p>${t('El mapa no cargó.')}</p>${botonReintentar()}</div>`.s; });
+      }, { rootMargin: '150px' }); ojo.observe(caja);
+    };
     usarTabs(el, poner); poner('info');
     $('[data-fav]', el).onclick = (e) => alternarFavorito(n.id, e.currentTarget);
     $('[data-comp]', el).onclick = () => compartir(n.nombre, location.href);
+    return quitar;
   } };
 }
 const $logo = (n) => n.nombre.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase();

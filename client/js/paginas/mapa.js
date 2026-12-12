@@ -67,6 +67,14 @@ export async function crearMapaRuta(el, linea, puntos) {
   return mapa;
 }
 
+// Ubicación de un negocio en su ficha: un pin con su foto por cada punto fijo de atención.
+export async function crearMapaLugar(el, puntos, pin) {
+  const { m, mapa } = await nuevoMapa(el, { center: [puntos[0].lng, puntos[0].lat], zoom: 16, pitch: 45, cooperativeGestures: true });
+  puntos.forEach((p) => { const d = document.createElement('div'); d.className = 'pin act'; d.style.cursor = 'default'; d.innerHTML = pin.s; new m.Marker({ element: d }).setLngLat([p.lng, p.lat]).addTo(mapa); });
+  if (puntos.length > 1) mapa.fitBounds(limites(m, puntos.map((p) => [p.lng, p.lat])), { padding: 50, maxZoom: 16, duration: 0 });
+  return mapa;
+}
+
 // Selector de punto para el registro: el pin queda fijo en el centro y se mueve el mapa.
 export async function elegirPunto(el, centro, alMover) {
   const { mapa } = await nuevoMapa(el, { center: [centro.lng, centro.lat], zoom: 15.5 }, false);
