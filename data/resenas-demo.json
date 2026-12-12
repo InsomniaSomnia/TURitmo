@@ -1,0 +1,16 @@
+[
+{"negocio":"Cocina de Doña Eneida","autor":"Laura · Bogotá","estrellas":5,"texto":"Pagamos lo mismo que decía la app. La mojarra llegó en 20 minutos.","dias":12},
+{"negocio":"Cocina de Doña Eneida","autor":"Andrés · Medellín","estrellas":4,"texto":"Muy rico el arroz con coco. Al mediodía hay que esperar.","dias":15},
+{"negocio":"Cocina de Doña Eneida","autor":"Camila · Cali","estrellas":5,"texto":"Nos atendieron como en casa y el precio fue el publicado.","dias":18},
+{"negocio":"Fritos de la Seño Ana","autor":"Julián · Barranquilla","estrellas":5,"texto":"La arepa de huevo sale recién hecha. Precio justo.","dias":10},
+{"negocio":"Fritos de la Seño Ana","autor":"Sofía · Cartagena","estrellas":5,"texto":"Crocantes y calientes. Volvería siempre.","dias":14},
+{"negocio":"Fritos de la Seño Ana","autor":"Pedro · Tunja","estrellas":4,"texto":"Hay fila por la tarde, pero vale la pena.","dias":20},
+{"negocio":"Tejidos Marbella","autor":"Ana · Pereira","estrellas":5,"texto":"Me explicó cómo se teje cada mochila.","dias":11},
+{"negocio":"Pasos de Muralla","autor":"Emma · Lyon","estrellas":5,"texto":"Un recorrido claro, con historias del barrio y sin paradas de compras obligadas.","dias":13},
+{"negocio":"Pasos de Muralla","autor":"Diego · Quito","estrellas":4,"texto":"Muy buen guía. Lleven agua y gorra.","dias":16},
+{"negocio":"Ceviches de Rafa","autor":"Marta · Bucaramanga","estrellas":4,"texto":"Ceviche fresco y porción generosa.","dias":9},
+{"negocio":"Dulces de la Tía Cleme","autor":"Iván · Bogotá","estrellas":5,"texto":"Las cocadas de panela son las mejores que probé.","dias":17},
+{"negocio":"Lancha La Candelaria","autor":"Valeria · Neiva","estrellas":5,"texto":"Salimos a tiempo y con chalecos para todos.","dias":19},
+{"negocio":"Tejidos Marbella","autor":"Rosa · Ibagué","estrellas":5,"texto":"Hermosos colores, el precio fue el de la app.","dias":2,"extra":{"estado":"en_moderacion","origen":"qr"}},
+{"negocio":"Ceviches de Rafa","autor":"Tomás · Cali","estrellas":2,"texto":"Estaba rico, pero la espera fue de casi una hora.","dias":1,"extra":{"estado":"en_moderacion","origen":"qr"}}
+]

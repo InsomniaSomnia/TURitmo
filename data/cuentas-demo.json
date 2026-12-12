@@ -1,0 +1,8 @@
+{
+  "_nota": "Cuentas ficticias para la demostración. No uses estas claves en una cuenta real. Arranca con DEMO=0 para no crearlas.",
+  "turista": { "nombre": "Laura Gómez", "email": "laura@demo.turitmo.co", "clave": "Malecon2026" },
+  "emprendedor": { "nombre": "Eneida Julio", "celular": "3000000001", "clave": "4821" },
+  "emprendedor2": { "nombre": "Wilmer Cassiani", "celular": "3000000002", "clave": "4821" },
+  "misionero": { "nombre": "Carlos Pérez", "email": "carlos@demo.turitmo.co", "clave": "Malecon2026" },
+  "admin": { "nombre": "Equipo TURitmo", "email": "admin@demo.turitmo.co", "clave": "Malecon2026" }
+}

@@ -1,0 +1,5 @@
+[
+{"id":1,"nombre":"Sabores de La Boquilla","descripcion":"Cocina de mar, fritos y limonada de coco entre el pueblo y la playa.","barrios":["La Boquilla","Playa Azul"],"categorias":["comida"],"foto":"pescado-frito-cienaga"},
+{"id":2,"nombre":"Gran Malecón de punta a punta","descripcion":"De Crespo a Marbella frente al mar: antojos, tejidos y descanso.","barrios":["Crespo","Marbella"],"categorias":["comida","artesania","recuerdos","otros"],"foto":"muralla-mar-ciudad"},
+{"id":3,"nombre":"Manos del Centro","descripcion":"Artesanos, dulces y oficios dentro de la ciudad amurallada.","barrios":["Centro","San Diego","Getsemaní"],"categorias":["artesania","recuerdos","otros"],"foto":"getsemani-calle-colorida"}
+]
